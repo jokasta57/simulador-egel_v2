@@ -32,6 +32,11 @@ export const Results = () => {
     getResults()
   }, [user.numero_cuenta])
 
+  // Al cambiar cualquier filtro se vuelve a la primera página
+  useEffect(() => {
+    setPage(0)
+  }, [searchTerm, statusFilter, dateFilter, areaFilter])
+
   // Función para obtener los resultados del estudiante
   const getResults = async () => {
     try {
@@ -110,7 +115,22 @@ export const Results = () => {
   };
 
   // Obtiene las áreas únicas de los exámenes para los filtros
-  const uniqueAreas = [...new Set(examenes.map((examen) => examen.area))]
+  const uniqueAreas = [...new Set(examenes.map((examen) => examen.area).filter(Boolean))]
+
+  // Se filtra primero y se pagina despues, para que ningun intento quede fuera de la busqueda
+  const examenesFiltrados = examenes.filter((examen) => {
+    const searchTermLower = searchTerm.toLowerCase();
+    const matchesSearch =
+      (examen.nombre || "").toLowerCase().includes(searchTermLower) ||
+      (examen.area || "").toLowerCase().includes(searchTermLower);
+    const matchesStatus =
+      statusFilter === "all" ||
+      (statusFilter === "aprobado" && examen.calificacion >= calificacionMinima) ||
+      (statusFilter === "reprobado" && !(examen.calificacion >= calificacionMinima));
+    const matchesDate = !dateFilter || (examen.fecha_aplicacion || "").includes(dateFilter);
+    const matchesArea = !areaFilter || examen.area === areaFilter;
+    return matchesSearch && matchesStatus && matchesDate && matchesArea;
+  })
 
   return (
     <Box sx={{ maxWidth: 1200, margin: "0 auto", p: 3 }}>
@@ -302,29 +322,15 @@ export const Results = () => {
             </TableRow>
           </TableHead>
           <TableBody>
-            {examenes.length === 0 ? (
+            {examenesFiltrados.length === 0 ? (
               <TableRow>
                 <TableCell colSpan={7} align="center">
                   No hay intentos de examen disponibles.
                 </TableCell>
               </TableRow>
             ) : (
-              examenes
+              examenesFiltrados
                 .slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage)
-                .filter((examen) => {
-                  const searchTermLower = searchTerm.toLowerCase();
-                  const matchesSearch =
-                    examen.nombre.toLowerCase().includes(searchTermLower) ||
-                    examen.area.toLowerCase().includes(searchTermLower);
-                  const matchesStatus =
-                    statusFilter === "all" ||
-                    (statusFilter === "aprobado" && examen.calificacion >= calificacionMinima) ||
-                    (statusFilter === "reprobado" && examen.calificacion < calificacionMinima);
-                  const matchesDate = !dateFilter || examen.fecha_aplicacion.includes(dateFilter);
-                  const matchesArea = !areaFilter || examen.area === areaFilter;
-
-                  return matchesSearch && matchesStatus && matchesDate && matchesArea;
-                })
                 .map((examen, index) => (
                   <TableRow key={index} hover>
                     <TableCell>{examen.nombre}</TableCell>
@@ -357,7 +363,7 @@ export const Results = () => {
         <TablePagination
           rowsPerPageOptions={[5, 10, 25]}  // Opciones de filas por página
           component="div"
-          count={examenes.length}  // Total de registros
+          count={examenesFiltrados.length}  // Total de registros
           rowsPerPage={rowsPerPage}  // Número de filas por página
           page={page}  // Página actual
           onPageChange={handleChangePage}  // Cambiar de página

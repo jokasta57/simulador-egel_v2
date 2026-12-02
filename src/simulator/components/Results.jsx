@@ -217,7 +217,7 @@ export const Results = () => {
               <Box sx={{ display: "flex", alignItems: "center", mb: 2 }}>
                 <StarsIcon sx={{ mr: 1, color: "white" }} />
                 <Typography variant="h6" sx={{ color: "white" }}>
-                  Total de Intentos
+                  Exámenes presentados
                 </Typography>
               </Box>
               <Typography variant="h4" sx={{ color: "white" }}>
@@ -315,7 +315,7 @@ export const Results = () => {
               <TableCell sx={{ color: "white" }}>Examen</TableCell>
               <TableCell sx={{ color: "white" }}>Área</TableCell>
               <TableCell sx={{ color: "white" }}>Fecha</TableCell>
-              <TableCell sx={{ color: "white" }}>Numero de Intento</TableCell>
+              <TableCell sx={{ color: "white" }}>Número de Intento</TableCell>
               <TableCell sx={{ color: "white" }}>Calificación (%)</TableCell>
               <TableCell sx={{ color: "white" }}>Estado</TableCell>
               <TableCell sx={{ color: "white" }}>Acción</TableCell>
